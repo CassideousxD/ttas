@@ -1,3 +1,6 @@
+#[cfg(target_os = "windows")]
+mod webview_recovery;
+
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
@@ -252,6 +255,20 @@ fn resolve_python_path(root: &Path) -> PathBuf {
     }
 }
 
+/// Builds a command for a console program without letting Windows open a terminal window for it.
+/// The release app has no console of its own, so each console child would otherwise flash one.
+fn background_command(program: impl AsRef<std::ffi::OsStr>) -> std::process::Command {
+    #[allow(unused_mut)]
+    let mut cmd = std::process::Command::new(program);
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    cmd
+}
+
 /// Runs a child process to completion, collecting stdout/stderr on separate threads so a chatty
 /// child can never deadlock, and killing it if it runs longer than `limit`.
 fn output_with_timeout(
@@ -307,7 +324,7 @@ fn run_cli(args: &[&str]) -> Result<serde_json::Value, String> {
         ));
     }
 
-    let mut cmd = std::process::Command::new(&cli);
+    let mut cmd = background_command(&cli);
     cmd.args(args);
     eprintln!("[tauri-bridge] invoking {:?} with args: {:?}", cli.file_name().unwrap_or_default(), args);
     let output = output_with_timeout(&mut cmd, std::time::Duration::from_secs(CLI_TIMEOUT_SECS)).map_err(|e| {
@@ -379,7 +396,7 @@ fn run_python(root: &Path, script_name: &str, args: &[&str]) -> Result<String, S
         return Err(format!("Python script not found at {}", script_path.display()));
     }
 
-    let mut cmd = std::process::Command::new(&python);
+    let mut cmd = background_command(&python);
     cmd.arg(&script_path);
     cmd.args(args);
     if let Some(vendor_dir) = resolve_ingest_vendor_dir(root) {
@@ -1250,9 +1267,10 @@ fn show_save_file_dialog(
              $d.Title = '{safe_title}'; \
              $d.FileName = '{safe_name}'; \
              $d.Filter = '{safe_filter}'; \
-             if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{ Write-Output $d.FileName }}"
+             $o = New-Object System.Windows.Forms.Form -Property @{{TopMost = $true}}; \
+             if ($d.ShowDialog($o) -eq [System.Windows.Forms.DialogResult]::OK) {{ Write-Output $d.FileName }}"
         );
-        let output = std::process::Command::new("powershell")
+        let output = background_command("powershell")
             .args(["-NoProfile", "-STA", "-Command", &ps_script])
             .output()
             .map_err(|e| format!("Failed to open Windows save dialog: {e}"))?;
@@ -1313,7 +1331,7 @@ fn show_save_file_dialog(
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn show_save_pdf_dialog(
     app: tauri::AppHandle,
     default_filename: Option<String>,
@@ -1323,7 +1341,7 @@ fn show_save_pdf_dialog(
     show_save_file_dialog(app, "Export Timetable PDF", "Export", default_name, &["pdf"])
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn show_save_excel_dialog(
     app: tauri::AppHandle,
     default_filename: Option<String>,
@@ -1333,7 +1351,7 @@ fn show_save_excel_dialog(
     show_save_file_dialog(app, "Save Excel Template", "Save", default_name, &["xlsx"])
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn show_save_report_dialog(
     app: tauri::AppHandle,
     default_filename: Option<String>,
@@ -1432,7 +1450,7 @@ fn get_template_bytes(template_type: String) -> Result<Vec<u8>, String> {
     std::fs::read(&template_file).map_err(|e| format!("Failed to read template {}: {e}", template_file.display()))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn reveal_in_finder(path: String) -> Result<(), String> {
     let clean = clean_file_path(&path);
     if !clean.exists() {
@@ -2790,6 +2808,11 @@ pub fn run() {
                         .level(log::LevelFilter::Info)
                         .build(),
                 )?;
+            }
+
+            #[cfg(target_os = "windows")]
+            if let Some(window) = app.get_webview_window("main") {
+                webview_recovery::install(&window)?;
             }
 
             #[cfg(target_os = "macos")]
