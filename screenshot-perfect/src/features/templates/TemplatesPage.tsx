@@ -110,7 +110,7 @@ export function TemplatesPage() {
         description="Download canonical Excel templates to format and prepare your timetable data."
       />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2" data-tour="templates">
         {templates.map((t) => (
           <Panel key={t.key} title={t.title}>
             <div className="flex flex-col gap-4">

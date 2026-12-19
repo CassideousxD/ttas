@@ -268,6 +268,7 @@ export function ReportsPage() {
             variant="secondary"
             onClick={handleExportPdf}
             disabled={isExportingPdf || exportPdf.isPending}
+            data-tour="export-pdf"
           >
             <Download className="size-3.5 mr-1.5" />
             {isExportingPdf || exportPdf.isPending ? "Exporting..." : "Export Department PDF"}

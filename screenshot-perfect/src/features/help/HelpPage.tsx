@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { Compass } from "lucide-react";
 import { PageHeader, Panel } from "@/components/app/primitives";
+import { Button } from "@/components/ui/button";
+import { useTour } from "@/features/tour/GuidedTour";
 
 function Steps({ children }: { children: ReactNode }) {
   return <ol className="list-decimal space-y-2 pl-5 text-[13px] leading-relaxed text-muted-foreground marker:text-silver">{children}</ol>;
@@ -11,9 +14,19 @@ function Strong({ children }: { children: ReactNode }) {
 }
 
 export function HelpPage() {
+  const tour = useTour();
   return (
     <>
-      <PageHeader title="Help" description="Set up Timetable Scheduler and build your first timetable." />
+      <PageHeader
+        title="Help"
+        description="Set up Timetable Scheduler and build your first timetable."
+        actions={
+          <Button size="sm" variant="secondary" onClick={tour.start} data-tour="replay-tour">
+            <Compass className="size-3.5 mr-1.5" />
+            Take the guided tour
+          </Button>
+        }
+      />
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="grid content-start gap-4">
           <Panel title="Build your first timetable">

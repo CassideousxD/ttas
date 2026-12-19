@@ -17,6 +17,7 @@ import { BootScreen } from "@/components/app/BootScreen";
 import { PreferencesProvider } from "@/components/app/preferences";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { TourProvider } from "@/features/tour/GuidedTour";
 
 function NotFoundComponent() {
   return (
@@ -239,10 +240,12 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <PreferencesProvider>
         <TooltipProvider delayDuration={200}>
-          <AppShell>
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </AppShell>
+          <TourProvider>
+            <AppShell>
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </AppShell>
+          </TourProvider>
           <Toaster theme="dark" position="bottom-right" />
           <BootScreen queryClient={queryClient} />
         </TooltipProvider>

@@ -18,9 +18,9 @@ export function PageHeader({ title, description, actions, badge }: { title: stri
   );
 }
 
-export function Panel({ title, actions, children, className, bodyClassName }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string }) {
+export function Panel({ title, actions, children, className, bodyClassName, tourId }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string; tourId?: string }) {
   return (
-    <section className={cn("panel overflow-hidden", className)}>
+    <section className={cn("panel overflow-hidden", className)} data-tour={tourId}>
       {(title || actions) && (
         <div className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
           <h2 className="text-[13px] font-semibold text-silver">{title}</h2>

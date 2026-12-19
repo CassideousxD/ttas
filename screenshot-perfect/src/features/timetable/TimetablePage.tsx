@@ -760,7 +760,7 @@ export function TimetablePage() {
           </div>
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" data-tour="timetable-actions">
             {data.hasTimetable ? (
               <>
                 <Button

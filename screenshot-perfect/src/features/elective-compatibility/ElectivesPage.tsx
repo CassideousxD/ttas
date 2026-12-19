@@ -1966,7 +1966,7 @@ export function ElectivesPage() {
       {!isAnalyzing && !isGenuineError && isAnalyzed && pairsList.length > 0 && (
         <>
           {/* SELECTION AND RESCHEDULE CONTROL BAR */}
-          <div className="mb-5 rounded-xl border border-border/50 bg-surface-2/80 backdrop-blur-md p-4 shadow-sm">
+          <div className="mb-5 rounded-xl border border-border/50 bg-surface-2/80 backdrop-blur-md p-4 shadow-sm" data-tour="approve-bundles">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="size-10 rounded-lg bg-silver/10 border border-silver/20 flex items-center justify-center shrink-0">

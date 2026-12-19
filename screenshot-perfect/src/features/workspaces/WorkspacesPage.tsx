@@ -589,6 +589,7 @@ export function WorkspacesPage() {
               variant="default"
               className="h-8 px-3 text-[12px] bg-primary text-primary-foreground font-medium shadow-sm"
               onClick={() => setShowCreateModal(true)}
+              data-tour="create-workspace"
             >
               <Plus className="size-3.5 mr-1.5" />
               Create Workspace
@@ -603,6 +604,7 @@ export function WorkspacesPage() {
         {/* ========================================================================= */}
         <div className="lg:col-span-5 space-y-4">
           <Panel
+            tourId="workspace-list"
             title="All Workspaces"
             actions={
               <Badge variant="outline" className="text-[11px] font-mono">
@@ -942,6 +944,7 @@ export function WorkspacesPage() {
 
               {/* SECTION 1: CURRICULUM DOCUMENTS */}
               <Panel
+                tourId="curriculum"
                 title="1. Curriculum Documents"
                 actions={
                   selectedWorkspace.sourceFiles?.curriculumFile ? (
@@ -1055,6 +1058,7 @@ export function WorkspacesPage() {
 
               {/* SECTION 2: ELECTIVE ENROLLMENTS (OPTIONAL) */}
               <Panel
+                tourId="electives-upload"
                 title="2. Elective Enrollments"
                 actions={
                   <Badge variant="outline" className="text-[10.5px] text-muted-foreground">
@@ -1078,6 +1082,7 @@ export function WorkspacesPage() {
                             className="h-7.5 text-[11.5px]"
                             onClick={handleAnalyzeElectives}
                             disabled={isAnalyzingElectives}
+                            data-tour="run-analyzer"
                           >
                             <Sparkles className={`size-3.5 mr-1.5 ${isAnalyzingElectives ? "animate-spin" : ""}`} />
                             {isAnalyzingElectives ? "Analyzing..." : "Run Elective Analyzer"}
@@ -1189,6 +1194,7 @@ export function WorkspacesPage() {
 
               {/* SECTION 3: TIMETABLE GENERATION & SCHEDULING */}
               <Panel
+                tourId="generate"
                 title="3. Timetable Generation"
                 actions={
                   selectedLifecycle?.hasTimetable ? (
